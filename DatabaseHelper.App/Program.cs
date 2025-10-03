@@ -1,19 +1,50 @@
-﻿namespace DatabaseHelper.App
+﻿using DatabaseHelper.SqlServer;
+using Microsoft.Data.SqlClient;
+
+namespace DatabaseHelper.App
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            PrintNumbers(1, 2, 3, 4, 5);
-            PrintNumbers(10, 20);
-        }
+            const string connectionString =
+                "Server=.;Database=Northwind;integrated security=true;trustservercertificate=true";
 
-        static void PrintNumbers(params int[] numbers)
-        {
-            foreach (var number in numbers)
+            var db = new Database(connectionString);
+            var reader = db.ExecuteReader("SELECT * FROM Customers");
+            while (reader.Read())
             {
-                Console.WriteLine(number);
+                Console.WriteLine($"{reader["CustomerID"]} - {reader["ContactName"]} - {reader["Country"]}");
             }
+            reader.Close();
+
+            //var connection = new SqlConnection(connectionString);
+            //var command = connection.CreateCommand();
+            //command.CommandText =
+            //    "insert into Customers (CustomerName, ContactName, Country) values (@name, @contact, @country)";
+            //command.Parameters.AddWithValue("@name", "New Customer");
+            //command.Parameters.AddWithValue("@contact", "John Doe");
+            //command.Parameters.AddWithValue("@country", "USA");
+
+            //connection.Open();
+            //SqlTransaction transaction = connection.BeginTransaction();
+            //command.Transaction = transaction;
+            //try
+            //{
+            //    command.ExecuteNonQuery();
+            //    transaction.Commit();
+            //    Console.WriteLine("Transaction committed.");
+            //}
+            //catch (Exception ex)
+            //{
+            //    Console.WriteLine($"Error: {ex.Message}");
+            //    transaction.Rollback();
+            //    Console.WriteLine("Transaction rolled back.");
+            //}
+            //finally
+            //{
+            //    connection.Close();
+            //}
         }
     }
 }
