@@ -1,18 +1,23 @@
-﻿namespace DatabaseHelper.App
+﻿using DatabaseHelper.SqlServer;
+using System.Data;
+
+
+namespace DatabaseHelper.App
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            PrintNumbers(1, 2, 3, 4, 5);
-            PrintNumbers(10, 20);
-        }
+            string connectionString = args.Length > 0
+               ? args[0]
+               : "Data Source=WINDOWS-E8E5HO4\\SQLSERVER;Initial Catalog=Northwind ;Integrated Security=True;TrustServerCertificate=True";
 
-        static void PrintNumbers(params int[] numbers)
-        {
-            foreach (var number in numbers)
+            using var data = new Database(connectionString);
+
+            using var reader = data.ExecuteReader("SELECT * FROM Products", CommandType.Text);
+            while (reader.Read())
             {
-                Console.WriteLine(number);
+                Console.WriteLine(reader["ProductName"]);
             }
         }
     }

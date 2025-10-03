@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Data.Common;
 using Microsoft.Data.SqlClient;
 
 namespace DatabaseHelper.SqlServer;
@@ -36,17 +37,29 @@ public sealed class Database : IDisposable
 
     public int ExecuteNonQuery(string commandText, CommandType commandType, params SqlParameter[] parameters)
     {
-        throw new NotImplementedException();
+        using var command = GetCommand(commandText, commandType, parameters);
+        using var connection = command.Connection;
+        connection.Open();
+
+        return command.ExecuteNonQuery();
     }
 
     public object ExecuteScalar(string commandText, CommandType commandType, params SqlParameter[] parameters)
     {
-        throw new NotImplementedException();
+        using var command = GetCommand(commandText, commandType, parameters);
+        using var connection = command.Connection;
+        connection.Open();
+
+        return command.ExecuteScalar();
     }
 
     public SqlDataReader ExecuteReader(string commandText, CommandType commandType, params SqlParameter[] parameters)
     {
-        throw new NotImplementedException();
+        var command = GetCommand(commandText, commandType, parameters);
+        var connection = command.Connection;
+        connection.Open();
+
+        return command.ExecuteReader(CommandBehavior.CloseConnection);
     }
 
     public void Dispose()
