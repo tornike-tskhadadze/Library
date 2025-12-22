@@ -25,8 +25,10 @@ internal class CountryRepositoryTests : RepositoryTestBase
         };
 
         // Act
+        _unitOfWork.OpenConnection();
         int newCountryId = _repository.Insert(country);
         CountryDto? insertedCountry = _repository.GetById(newCountryId);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(newCountryId, Is.GreaterThan(0));
@@ -135,54 +137,73 @@ internal class CountryRepositoryTests : RepositoryTestBase
     public void Transaction_ShouldCommit()
     {
         // Arrange
-        CountryDto country = new()
+        List<CountryDto> countriesToInsert = new()
         {
-            Name = "TestCommitCountry",
-            Description = "Should be committed"
+            new CountryDto { Name = "TestCountry1", Description = "Description1" },
+            new CountryDto { Name = "TestCountry2", Description = "Description2" },
+            new CountryDto { Name = "TestCountry3", Description = "Description3" }
         };
-
-        int id = _repository.Insert(country);
+        SortedSet<int> insertedIds = new();
+        SortedSet<int> loadedIds = new();
 
         // Act
+        _unitOfWork.OpenConnection();
+        _unitOfWork.BeginTransaction();
+        foreach (var country in countriesToInsert)
+        {
+            int id = _repository.Insert(country);
+            insertedIds.Add(id);
+        }
         _unitOfWork.CommitTransaction();
-        _unitOfWork.Dispose();
 
-        // Assert (new UnitOfWork & connection)
-        using SqlConnection newConnection = new(ConfigurationManager.ConnectionString);
-        using UnitOfWork newUow = new(newConnection);
-        newUow.OpenConnection();
+        foreach (var id in insertedIds)
+        {
+            CountryDto? loadedCountry = _repository.GetById(id);
+            if (loadedCountry != null)
+                loadedIds.Add(loadedCountry.CountryID);
+        }
+        _unitOfWork.CloseConnection();
 
-        CountryDto? committedCountry =
-            newUow.CountryRepository.GetById(id);
-
-        Assert.That(committedCountry, Is.Not.Null);
-        Assert.That(committedCountry!.Name, Is.EqualTo("TestCommitCountry"));
+        // Assert
+        Assert.That(insertedIds.Count, Is.EqualTo(countriesToInsert.Count));
+        Assert.That(loadedIds.Count, Is.EqualTo(countriesToInsert.Count));
+        Assert.That(loadedIds.SetEquals(insertedIds), Is.True);
     }
 
     [Test]
     public void Transaction_ShouldRollback()
     {
         // Arrange
-        CountryDto country = new()
+        List<CountryDto> countriesToInsert = new()
         {
-            Name = "TestRollbackCountry",
-            Description = "Should NOT be saved"
+            new CountryDto { Name = "TestCountry4", Description = "Description1" },
+            new CountryDto { Name = "TestCountry5", Description = "Description2" },
+            new CountryDto { Name = "TestCountry6", Description = "Description3" }
         };
-
-        int id = _repository.Insert(country);
+        SortedSet<int> insertedIds = new();
+        SortedSet<int> loadedIds = new();
 
         // Act
+        _unitOfWork.OpenConnection();
+        _unitOfWork.BeginTransaction();
+        foreach (var country in countriesToInsert)
+        {
+            int id = _repository.Insert(country);
+            insertedIds.Add(id);
+        }
         _unitOfWork.RollbackTransaction();
-        _unitOfWork.Dispose();
 
-        // Assert (new UnitOfWork & connection)
-        using SqlConnection newConnection = new(ConfigurationManager.ConnectionString);
-        using UnitOfWork newUow = new(newConnection);
-        newUow.OpenConnection();
+        foreach (var id in insertedIds)
+        {
+            CountryDto? loadedCountry = _repository.GetById(id);
+            if (loadedCountry != null)
+                loadedIds.Add(loadedCountry.CountryID);
+        }
+        _unitOfWork.CloseConnection();
 
-        CountryDto? rolledBackCountry =
-            newUow.CountryRepository.GetById(id);
-
-        Assert.That(rolledBackCountry, Is.Null);
+        // Assert
+        Assert.That(insertedIds.Count, Is.EqualTo(countriesToInsert.Count));
+        Assert.That(loadedIds.Count, Is.EqualTo(0));
+        Assert.That(loadedIds.SetEquals(insertedIds), Is.False);
     }
 }

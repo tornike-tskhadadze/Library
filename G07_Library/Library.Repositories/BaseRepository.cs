@@ -12,9 +12,8 @@ internal abstract class BaseRepository<T> : IBaseRepository<T>
 {
     private readonly string _entityName;
     private readonly string _entityNamePlural;
-    private readonly SqlConnection _connection;
-    private readonly Func<SqlTransaction?> _getTransaction; //todo: it's not supported yet
-    protected SqlTransaction? _transaction => _getTransaction();
+    private readonly Func<SqlTransaction?> _getTransaction;
+    protected readonly SqlConnection _connection;
 
     protected BaseRepository(SqlConnection connection, Func<SqlTransaction?> getTransaction)
     {
@@ -27,12 +26,13 @@ internal abstract class BaseRepository<T> : IBaseRepository<T>
 
     public T? GetById(object id)
     {
-        using SqlCommand command = _connection.CreateCommand();
-        command.Transaction = _transaction;
+        ArgumentNullException.ThrowIfNull(id, nameof(id));
 
+        using SqlCommand command = _connection.CreateCommand();
         command.CommandText = $"usp_Get{_entityName}";
         command.CommandType = CommandType.StoredProcedure;
         command.Parameters.AddWithValue($"@{_entityName}ID", id);
+        command.Transaction = _getTransaction();
 
         using SqlDataReader reader = command.ExecuteReader();
 
@@ -47,10 +47,9 @@ internal abstract class BaseRepository<T> : IBaseRepository<T>
     public IEnumerable<T> Search(string text)
     {
         using SqlCommand command = _connection.CreateCommand();
-        command.Transaction = _transaction;
-
         command.CommandText = $"usp_Search{_entityNamePlural}";
         command.CommandType = CommandType.StoredProcedure;
+        command.Transaction = _getTransaction();
         command.Parameters.AddWithValue("@SearchTerm", text);
 
         using SqlDataReader reader = command.ExecuteReader();
@@ -64,10 +63,9 @@ internal abstract class BaseRepository<T> : IBaseRepository<T>
     public int Insert(T entity)
     {
         using SqlCommand command = _connection.CreateCommand();
-        command.Transaction = _transaction;
-
         command.CommandText = $"usp_Insert{_entityName}";
         command.CommandType = CommandType.StoredProcedure;
+        command.Transaction = _getTransaction();
 
         var properties = typeof(T)
             .GetProperties()
@@ -93,10 +91,9 @@ internal abstract class BaseRepository<T> : IBaseRepository<T>
     public void Update(T entity)
     {
         using SqlCommand command = _connection.CreateCommand();
-        command.Transaction = _transaction;
-
         command.CommandText = $"usp_Update{_entityName}";
         command.CommandType = CommandType.StoredProcedure;
+        command.Transaction = _getTransaction();
 
         var properties = typeof(T)
             .GetProperties()
@@ -114,10 +111,9 @@ internal abstract class BaseRepository<T> : IBaseRepository<T>
     public void Delete(object id)
     {
         using SqlCommand command = _connection.CreateCommand();
-        command.Transaction = _transaction;
-
         command.CommandText = $"usp_Delete{_entityName}";
         command.CommandType = CommandType.StoredProcedure;
+        command.Transaction = _getTransaction();
         command.Parameters.AddWithValue($"@{_entityName}ID", id);
 
         command.ExecuteNonQuery();

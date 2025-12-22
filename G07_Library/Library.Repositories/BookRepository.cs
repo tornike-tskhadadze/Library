@@ -1,10 +1,66 @@
-﻿using Microsoft.Data.SqlClient;
-using Library.DTO.Books;
+﻿using Library.DTO.Books;
+using Library.DTO.People;
 using Library.Repositories.Interfaces;
+using Microsoft.Data.SqlClient;
+using System.Data;
 
 namespace Library.Repositories;
 
 internal sealed class BookRepository : BaseRepository<BookDto>, IBookRepository
 {
     public BookRepository(SqlConnection connection, Func<SqlTransaction?> transaction) : base(connection, transaction) { }
+
+    public void AssignAuthor(int bookId, int authorId)
+    {
+        using SqlCommand cmd = _connection.CreateCommand();
+        cmd.CommandText = "usp_AssignAuthor";
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@BookID", bookId);
+        cmd.Parameters.AddWithValue("@AuthorID", authorId);
+
+        _connection.Open();
+        cmd.ExecuteNonQuery();
+    }
+
+    public void UnAssignAuthor(int bookId, int authorId)
+    {
+        using SqlCommand cmd = _connection.CreateCommand();
+        cmd.CommandText = "usp_UnassignAuthor";
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@BookID", bookId);
+        cmd.Parameters.AddWithValue("@AuthorID", authorId);
+
+        _connection.Open();
+        cmd.ExecuteNonQuery();
+    }
+
+    public IEnumerable<AuthorDto> GetAuthors(int bookId)
+    {
+        using SqlCommand cmd = _connection.CreateCommand();
+        cmd.CommandText = "usp_GetAuthorsForBook";
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@BookID", bookId);
+
+        _connection.Open();
+        using SqlDataReader reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            yield return new AuthorDto
+            {
+                AuthorID = (int)reader["AuthorID"],
+                FirstName = reader["FirstName"].ToString()!,
+                LastName = reader["LastName"] as string,
+                Gender = Convert.ToChar(reader["Gender"]),
+                BirthDate = reader["BirthDate"] as DateTime?,
+                NationalityID = reader["NationalityID"] as int?,
+                CityID = reader["CityID"] as int?,
+                Biography = reader["Biography"] as string,
+                Comment = reader["Comment"] as string,
+                IsActive = (bool)reader["IsActive"],
+                CreateDate = (DateTime)reader["CreateDate"],
+                UpdateDate = reader["UpdateDate"] as DateTime?
+            };
+        }
+    }
 }

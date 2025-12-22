@@ -10,9 +10,6 @@ internal abstract class RepositoryTestBase
     public void Setup()
     {
         _unitOfWork = new UnitOfWork(new SqlConnection(ConfigurationManager.ConnectionString));
-
-        _unitOfWork.OpenConnection();
-        _unitOfWork.BeginTransaction();
     }
 
     [TearDown]

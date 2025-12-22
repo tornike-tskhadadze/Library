@@ -1,6 +1,7 @@
-﻿using System.Data;
+﻿using Library.Repositories.Interfaces;
 using Microsoft.Data.SqlClient;
-using Library.Repositories.Interfaces;
+using System.Data;
+using System.Runtime.CompilerServices;
 
 namespace Library.Repositories;
 
@@ -25,16 +26,16 @@ public class UnitOfWork : IUnitOfWork
         ArgumentNullException.ThrowIfNull(connection, nameof(connection));
         _connection = connection;
 
-        _authorRepository = new Lazy<IAuthorRepository>(() => new AuthorRepository(_connection, () => _transaction));
-        _bookRepository = new Lazy<IBookRepository>(() => new BookRepository(_connection, () => _transaction));
-        _genreRepository = new Lazy<IGenreRepository>(() => new GenreRepository(_connection, () => _transaction));
-        _customerRepository = new Lazy<ICustomerRepository>(() => new CustomerRepository(_connection, () => _transaction));
-        _cityRepository = new Lazy<ICityRepository>(() => new CityRepository(_connection, () => _transaction));
-        _countryRepository = new Lazy<ICountryRepository>(() => new CountryRepository(_connection, () => _transaction));
-        _nationalityRepository = new Lazy<INationalityRepository>(() => new NationalityRepository(_connection, () => _transaction));
-        _publisherRepository = new Lazy<IPublisherRepository>(() => new PublisherRepository(_connection, () => _transaction));
-        _subscriptionRepository = new Lazy<ISubscriptionRepository>(() => new SubscriptionRepository(_connection, () => _transaction));
-        _borrowingRepository = new Lazy<IBorrowingRepository>(() => new BorrowingRepository(_connection, () => _transaction));
+        _authorRepository = new Lazy<IAuthorRepository>(() => new AuthorRepository(_connection, GetTransaction));
+        _bookRepository = new Lazy<IBookRepository>(() => new BookRepository(_connection, GetTransaction));
+        _genreRepository = new Lazy<IGenreRepository>(() => new GenreRepository(_connection, GetTransaction));
+        _customerRepository = new Lazy<ICustomerRepository>(() => new CustomerRepository(_connection, GetTransaction));
+        _cityRepository = new Lazy<ICityRepository>(() => new CityRepository(_connection, GetTransaction));
+        _countryRepository = new Lazy<ICountryRepository>(() => new CountryRepository(_connection, GetTransaction));
+        _nationalityRepository = new Lazy<INationalityRepository>(() => new NationalityRepository(_connection, GetTransaction));
+        _publisherRepository = new Lazy<IPublisherRepository>(() => new PublisherRepository(_connection, GetTransaction));
+        _subscriptionRepository = new Lazy<ISubscriptionRepository>(() => new SubscriptionRepository(_connection, GetTransaction));
+        _borrowingRepository = new Lazy<IBorrowingRepository>(() => new BorrowingRepository(_connection, GetTransaction));
     }
 
     public IAuthorRepository AuthorRepository => _authorRepository.Value;
@@ -89,4 +90,7 @@ public class UnitOfWork : IUnitOfWork
         _transaction.Dispose();
         _transaction = null;
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private SqlTransaction? GetTransaction() => _transaction;
 }
