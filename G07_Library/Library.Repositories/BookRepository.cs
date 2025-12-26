@@ -63,4 +63,57 @@ internal sealed class BookRepository : BaseRepository<BookDto>, IBookRepository
             };
         }
     }
+
+    public void AssignGenreToBook(int bookId, int genreId)
+    {
+        using SqlCommand cmd = _connection.CreateCommand();
+        cmd.CommandText = "usp_AssignGenre";
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@BookID", bookId);
+        cmd.Parameters.AddWithValue("@GenreID", genreId);
+
+        _connection.Open();
+        cmd.ExecuteNonQuery();
+    }
+
+    public void UnassignGenreFromBook(int bookId, int genreId)
+    {
+        using SqlCommand cmd = _connection.CreateCommand();
+
+        cmd.CommandText = "usp_UnassignGenre";
+        cmd.CommandType = CommandType.StoredProcedure;
+
+        cmd.Parameters.AddWithValue("@BookID", bookId);
+        cmd.Parameters.AddWithValue("@GenreID", genreId);
+
+        _connection.Open();
+        cmd.ExecuteNonQuery();
+    }
+
+    public IEnumerable<GenreDto> GetGenresForBook(int bookId)
+    {
+        using SqlCommand cmd = _connection.CreateCommand();
+
+        cmd.CommandText = "usp_GetGenresForBook";
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.Parameters.AddWithValue("@BookID", bookId);
+
+        _connection.Open();
+        using SqlDataReader reader = cmd.ExecuteReader();
+
+        while (reader.Read())
+        {
+            yield return new GenreDto
+            {
+                GenreID = (int)reader["GenreID"],
+                Name = (string)reader["Name"].ToString()!,
+                ParentID = reader["ParentID"] as int?,
+                Description = reader["Description"].ToString()!,
+                IsForKids = (bool)reader["IsForKids"],
+                IsActive = (bool)reader["IsActive"],
+                CreateDate = (DateTime)reader["CreateDate"],
+                UpdateDate = reader["UpdateDate"] as DateTime?
+            };
+        }
+    }
 }

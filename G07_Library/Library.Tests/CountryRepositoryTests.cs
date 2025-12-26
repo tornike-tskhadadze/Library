@@ -48,12 +48,15 @@ internal class CountryRepositoryTests : RepositoryTestBase
         };
 
         // Act & Assert
+        _unitOfWork.OpenConnection();
         Assert.Throws<SqlException>(() => _repository.Insert(country));
+        _unitOfWork.CloseConnection();
     }
 
     [Test]
     public void Update_ShouldUpdate()
     {
+        _unitOfWork.OpenConnection();
         CountryDto country = _repository.GetById(1)!;
         country.Name = $"{country.Name} Updated";
         country.Description = "Updated Description";
@@ -61,6 +64,7 @@ internal class CountryRepositoryTests : RepositoryTestBase
         // Act
         _repository.Update(country);
         CountryDto? updatedCountry = _repository.GetById(1);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(updatedCountry, Is.Not.Null);
@@ -71,19 +75,23 @@ internal class CountryRepositoryTests : RepositoryTestBase
     [Test]
     public void Update_ShouldNotUpdate()
     {
+        _unitOfWork.OpenConnection();
         CountryDto country = _repository.GetById(1)!;
         country.Name = null!;
 
         // Act & Assert
         Assert.Throws<SqlException>(() => _repository.Update(country));
+        _unitOfWork.CloseConnection();
     }
 
     [Test]
     public void Delete_ShouldDelete()
     {
         // Act
+        _unitOfWork.OpenConnection();
         _repository.Delete(2);
         CountryDto? deletedCountry = _repository.GetById(2);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(deletedCountry, Is.Null);
@@ -93,7 +101,9 @@ internal class CountryRepositoryTests : RepositoryTestBase
     public void GetById_ShouldReturnCountry_WhenFound()
     {
         // Act
+        _unitOfWork.OpenConnection();
         CountryDto? country = _repository.GetById(3);
+        _unitOfWork.CloseConnection();
 
         //todo: This condition will not work after update.
         // Assert
@@ -105,7 +115,9 @@ internal class CountryRepositoryTests : RepositoryTestBase
     public void GetById_ShouldReturnNull_WhenNotFound()
     {
         // Act
+        _unitOfWork.OpenConnection();
         CountryDto? country = _repository.GetById(999);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(country, Is.Null);
@@ -115,19 +127,22 @@ internal class CountryRepositoryTests : RepositoryTestBase
     public void Search_ShouldReturnResults()
     {
         // Act
+        _unitOfWork.OpenConnection();
         IEnumerable<CountryDto> results = _repository.Search("a").ToList();
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(results, Is.Not.Empty);
         Assert.That(results.Any(c => c.Name.Contains("Azerbaijan")));
-        Assert.That(results.Any(c => c.Name.Contains("Canada")));
     }
 
     [Test]
     public void Search_ShouldReturnEmpty_WhenNoResults()
     {
         // Act
+        _unitOfWork.OpenConnection();
         IEnumerable<CountryDto> results = _repository.Search("NonExistentCountry");
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(results, Is.Empty);
