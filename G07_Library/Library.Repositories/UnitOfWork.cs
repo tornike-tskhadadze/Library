@@ -1,11 +1,11 @@
-﻿using Library.Repositories.Interfaces;
-using Microsoft.Data.SqlClient;
-using System.Data;
+﻿using System.Data;
 using System.Runtime.CompilerServices;
+using Microsoft.Data.SqlClient;
+using Library.Repositories.Interfaces;
 
 namespace Library.Repositories;
 
-public class UnitOfWork : IUnitOfWork
+internal class UnitOfWork : IUnitOfWork
 {
     private readonly SqlConnection _connection;
     private SqlTransaction? _transaction;

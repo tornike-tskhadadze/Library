@@ -1,15 +1,16 @@
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 internal abstract class RepositoryTestBase
 {
-    protected UnitOfWork _unitOfWork;
+    protected IUnitOfWork _unitOfWork;
 
     [SetUp]
     public void Setup()
     {
-        _unitOfWork = new UnitOfWork(new SqlConnection(ConfigurationManager.ConnectionString));
+        _unitOfWork = UnitOfWorkFactory.Create(ConfigurationManager.ConnectionString);
     }
 
     [TearDown]

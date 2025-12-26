@@ -1,12 +1,12 @@
-﻿using Microsoft.Data.SqlClient;
-
-namespace Library.Repositories.Interfaces;
+﻿namespace Library.Repositories.Interfaces;
 
 public interface IUnitOfWork : IDisposable
 {
     void BeginTransaction();
     void CommitTransaction();
     void RollbackTransaction();
+    void OpenConnection();
+    void CloseConnection();
 
     IAuthorRepository AuthorRepository { get; }
     IBookRepository BookRepository { get; }
