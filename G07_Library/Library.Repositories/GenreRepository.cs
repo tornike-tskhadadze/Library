@@ -1,8 +1,11 @@
-﻿using Library.DTO.Books;
+﻿using Microsoft.Data.SqlClient;
+using Library.DTO.Books;
+using Library.Repositories.Interfaces;
+
 
 namespace Library.Repositories;
 
-public sealed class GenreRepository : BaseRepository<GenreDto>
+internal sealed class GenreRepository : BaseRepository<GenreDto>, IGenreRepository
 {
-    public GenreRepository(string connectionString) : base(connectionString) { }
+    public GenreRepository(SqlConnection connection, Func<SqlTransaction?> transaction) : base(connection, transaction) { }
 }

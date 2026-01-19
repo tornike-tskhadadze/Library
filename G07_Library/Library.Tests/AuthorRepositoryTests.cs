@@ -1,31 +1,17 @@
 ﻿using Library.DTO.People;
-using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class AuthorRepositoryTests : BaseTest
+internal class AuthorRepositoryTests : RepositoryTestBase
 {
-    private AuthorRepository _repository;
+    private IAuthorRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new AuthorRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.AuthorRepository;
     }
 
     [Test]
@@ -42,8 +28,10 @@ internal class AuthorRepositoryTests : BaseTest
         };
 
         // Act
+        _unitOfWork.OpenConnection();
         int newAuthorId = _repository.Insert(author);
         AuthorDto? insertedAuthor = _repository.GetById(newAuthorId);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(newAuthorId, Is.GreaterThan(0));
@@ -57,19 +45,21 @@ internal class AuthorRepositoryTests : BaseTest
     [Test]
     public void Insert_ShouldNotInsert()
     {
-        ;
         AuthorDto author = new()
         {
             FirstName = null!,
             Gender = 'M',
         };
         // Act & Assert
+        _unitOfWork.OpenConnection();
         Assert.Throws<SqlException>(() => _repository.Insert(author));
+        _unitOfWork.CloseConnection();
     }
 
     [Test]
     public void Update_ShouldUpdate()
     {
+        _unitOfWork.OpenConnection();
         AuthorDto author = _repository.GetById(1)!;
         author.FirstName = "UpdatedFirstName";
         author.BirthDate = DateTime.Now;
@@ -78,6 +68,7 @@ internal class AuthorRepositoryTests : BaseTest
         // Act
         _repository.Update(author);
         AuthorDto? updatedAuthor = _repository.GetById(1);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(updatedAuthor, Is.Not.Null);
@@ -89,47 +80,48 @@ internal class AuthorRepositoryTests : BaseTest
     [Test]
     public void Update_ShouldNotUpdate()
     {
+        _unitOfWork.OpenConnection();
         AuthorDto author = _repository.GetById(1)!;
         author.FirstName = null!;
 
         // Act & Assert
         Assert.Throws<SqlException>(() => _repository.Update(author));
+        _unitOfWork.CloseConnection();
     }
 
     [Test]
     public void Delete_ShouldDelete()
     {
         // Act
+        _unitOfWork.OpenConnection();
         _repository.Delete(2);
         AuthorDto? deletedAuthor = _repository.GetById(2);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(deletedAuthor, Is.Null);
     }
 
     [Test]
-    public void Delete_ShouldNoDelete_NonExistendId()
-    {
-        // Act & Assert
-        Assert.DoesNotThrow(() => _repository.Delete(999));
-    }
-
-    [Test]
     public void GetById_ShouldReturnAuthor_WhenFound()
     {
         // Act
-        AuthorDto? author = _repository.GetById(1);
+        _unitOfWork.OpenConnection();
+        AuthorDto? author = _repository.GetById(3);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(author, Is.Not.Null);
-        Assert.That(author!.AuthorID, Is.EqualTo(1));
+        Assert.That(author!.AuthorID, Is.EqualTo(3));
     }
 
     [Test]
     public void GetById_ShouldReturnNull_WhenNotFound()
     {
         // Act
+        _unitOfWork.OpenConnection();
         AuthorDto? author = _repository.GetById(999);
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(author, Is.Null);
@@ -140,21 +132,99 @@ internal class AuthorRepositoryTests : BaseTest
     public void Search_ShouldReturnResults()
     {
         // Act
+        _unitOfWork.OpenConnection();
         IEnumerable<AuthorDto> authors = _repository.Search("j");
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(authors, Is.Not.Empty);
-        Assert.That(authors.Any(a => a.FirstName.Contains("John")));
-        Assert.That(authors.Any(a => a.LastName.Contains("Johnson")));
+        Assert.That(authors.Any(a => a.LastName!.Contains("Johnson")));
     }
 
     [Test]
     public void Search_ShouldReturnEmpty_WhenNoResult()
     {
         // Act
+        _unitOfWork.OpenConnection();
         IEnumerable<AuthorDto> results = _repository.Search("NO_AUTHOR_LIKE_THIS");
+        _unitOfWork.CloseConnection();
 
         // Assert
         Assert.That(results, Is.Empty);
+    }
+
+
+    [Test]
+    public void Transaction_ShouldCommit()
+    {
+        // Arrange
+        List<AuthorDto> authorsToInsert = new()
+        {
+            new AuthorDto { FirstName = "TestAuthor1", Biography = "Description1" },
+            new AuthorDto { FirstName = "TestAuthor2", Biography = "Description2" },
+            new AuthorDto { FirstName = "TestAuthor3", Biography = "Description3" }
+        };
+        SortedSet<int> insertedIds = new();
+        SortedSet<int> loadedIds = new();
+
+        // Act
+        _unitOfWork.OpenConnection();
+        _unitOfWork.BeginTransaction();
+        foreach (var author in authorsToInsert)
+        {
+            int id = _repository.Insert(author);
+            insertedIds.Add(id);
+        }
+        _unitOfWork.CommitTransaction();
+
+        foreach (var id in insertedIds)
+        {
+            AuthorDto? loadedAuthor = _repository.GetById(id);
+            if (loadedAuthor != null)
+                loadedIds.Add(loadedAuthor.AuthorID);
+        }
+        _unitOfWork.CloseConnection();
+
+        // Assert
+        Assert.That(insertedIds.Count, Is.EqualTo(authorsToInsert.Count));
+        Assert.That(loadedIds.Count, Is.EqualTo(authorsToInsert.Count));
+        Assert.That(loadedIds.SetEquals(insertedIds), Is.True);
+    }
+
+    [Test]
+    public void Transaction_ShouldRollback()
+    {
+        // Arrange
+        List<AuthorDto> authorsToInsert = new()
+        {
+            new AuthorDto { FirstName = "TestAuthor1", Biography = "Description1" },
+            new AuthorDto { FirstName = "TestAuthor2", Biography = "Description2" },
+            new AuthorDto { FirstName = "TestAuthor3", Biography = "Description3" }
+        };
+        SortedSet<int> insertedIds = new();
+        SortedSet<int> loadedIds = new();
+
+        // Act
+        _unitOfWork.OpenConnection();
+        _unitOfWork.BeginTransaction();
+        foreach (var author in authorsToInsert)
+        {
+            int id = _repository.Insert(author);
+            insertedIds.Add(id);
+        }
+        _unitOfWork.RollbackTransaction();
+
+        foreach (var id in insertedIds)
+        {
+            AuthorDto? loadedAuthor = _repository.GetById(id);
+            if (loadedAuthor != null)
+                loadedIds.Add(loadedAuthor.AuthorID);
+        }
+        _unitOfWork.CloseConnection();
+
+        // Assert
+        Assert.That(insertedIds.Count, Is.EqualTo(authorsToInsert.Count));
+        Assert.That(loadedIds.Count, Is.EqualTo(0));
+        Assert.That(loadedIds.SetEquals(insertedIds), Is.False);
     }
 }

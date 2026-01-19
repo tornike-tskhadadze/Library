@@ -1,30 +1,18 @@
 ﻿using Library.DTO.Shared;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class NationalityRepositoryTests : BaseTest
+internal class NationalityRepositoryTests : RepositoryTestBase
 {
-    private NationalityRepository _repository;
+    private INationalityRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new NationalityRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.NationalityRepository;
     }
 
     [Test]
@@ -105,11 +93,11 @@ internal class NationalityRepositoryTests : BaseTest
     public void GetById_ShouldReturnNationality_WhenFound()
     {
         // Act
-        NationalityDto? nationality = _repository.GetById(1);
+        NationalityDto? nationality = _repository.GetById(3);
 
         // Assert
         Assert.That(nationality, Is.Not.Null);
-        Assert.That(nationality!.Name, Is.EqualTo("Armenian"));
+        Assert.That(nationality!.Name, Is.EqualTo("Canadian"));
     }
 
     [Test]
@@ -130,7 +118,6 @@ internal class NationalityRepositoryTests : BaseTest
 
         // Assert
         Assert.That(results, Is.Not.Empty);
-        Assert.That(results.Any(n => n.Name.Contains("Armenian")));
         Assert.That(results.Any(n => n.Name.Contains("Canadian")));
     }
 

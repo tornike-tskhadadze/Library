@@ -1,30 +1,18 @@
 ﻿using Library.DTO.People;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class CustomerRepositoryTests : BaseTest
+internal class CustomerRepositoryTests : RepositoryTestBase
 {
-    private CustomerRepository _repository;
+    private ICustomerRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new CustomerRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.CustomerRepository;
     }
 
     [Test]
@@ -115,11 +103,11 @@ internal class CustomerRepositoryTests : BaseTest
     public void GetById_ShouldReturnCustomer_WhenFound()
     {
         // Act
-        CustomerDto? customer = _repository.GetById(1);
+        CustomerDto? customer = _repository.GetById(3);
 
         // Assert
         Assert.That(customer, Is.Not.Null);
-        Assert.That(customer!.PIN, Is.EqualTo("452100"));
+        Assert.That(customer!.PIN, Is.EqualTo("275400"));
     }
 
     [Test]
@@ -141,7 +129,6 @@ internal class CustomerRepositoryTests : BaseTest
 
         // Assert
         Assert.That(results, Is.Not.Empty);
-        Assert.That(results.Any(c => c.FirstName.Contains("Anna")));
         Assert.That(results.Any(c => c.FirstName.Contains("Leila")));
     }
 

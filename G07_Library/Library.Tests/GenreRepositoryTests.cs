@@ -1,30 +1,18 @@
 ﻿using Library.DTO.Books;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class GenreRepositoryTests : BaseTest
+internal class GenreRepositoryTests : RepositoryTestBase
 {
-    private GenreRepository _repository;
+    private IGenreRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new GenreRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.GenreRepository;
     }
 
     [Test]
@@ -111,11 +99,11 @@ internal class GenreRepositoryTests : BaseTest
     public void GetById_ShouldReturnGenre_WhenFound()
     {
         // Act
-        GenreDto? genre = _repository.GetById(1);
+        GenreDto? genre = _repository.GetById(3);
 
         // Assert
         Assert.That(genre, Is.Not.Null);
-        Assert.That(genre!.GenreID, Is.EqualTo(1));
+        Assert.That(genre!.GenreID, Is.EqualTo(3));
     }
 
     [Test]
@@ -131,11 +119,11 @@ internal class GenreRepositoryTests : BaseTest
     public void Search_ShouldReturnResults()
     {
         // Act
-        IEnumerable<GenreDto> results = _repository.Search("F");
+        IEnumerable<GenreDto> results = _repository.Search("y");
 
         // Assert
         Assert.That(results, Is.Not.Empty);
-        Assert.That(results.Any(c => c.Name.Contains("Fiction")));
+        Assert.That(results.Any(c => c.Name.Contains("Mystery")));
     }
 
     [Test]

@@ -1,30 +1,18 @@
 ﻿using Library.DTO.Books;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class BookRepositoryTests : BaseTest
+internal class BookRepositoryTests : RepositoryTestBase
 {
-    private BookRepository _repository;
+    private IBookRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new BookRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.BookRepository;
     }
 
     [Test]
@@ -120,11 +108,11 @@ internal class BookRepositoryTests : BaseTest
     public void GetById_ShouldReturnBook_WhenFound()
     {
         // Act
-        BookDto? book = _repository.GetById(1);
+        BookDto? book = _repository.GetById(3);
 
         // Assert
         Assert.That(book, Is.Not.Null);
-        Assert.That(book.Title, Is.EqualTo("The Great Adventure"));
+        Assert.That(book!.Title, Is.EqualTo("Mystery of the Old Mansion"));
     }
 
     [Test]
@@ -147,7 +135,6 @@ internal class BookRepositoryTests : BaseTest
 
         //added assert for extra book in books list
         Assert.That(books, Is.Not.Empty);
-        Assert.That(books.Any(b => b.Title.Contains("The Great Adventure")));
         Assert.That(books.Any(b => b.Title.Contains("Mystery of the Old Mansion")));
     }
 

@@ -1,33 +1,21 @@
 using Library.DTO.Borrowing;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class BorrowingRepositoryTests : BaseTest
+internal class BorrowingRepositoryTests : RepositoryTestBase
 {
-	private BorrowingRepository _repository;
+    private IBorrowingRepository _repository = null!;
 
-	[SetUp]
-	public void Setup()
-	{
-		_repository = new BorrowingRepository(_testConnectionString);
-	}
+    [SetUp]
+    public void TestSetup()
+    {
+        _repository = _unitOfWork.BorrowingRepository;
+    }
 
-	[OneTimeSetUp]
-	public void OneTimeSetUp()
-	{
-		DatabaseHelper.ClearDatabase();
-		DatabaseHelper.SeedDatabase();
-	}
-
-	[OneTimeTearDown]
-	public void OneTimeTearDown()
-	{
-		DatabaseHelper.ClearDatabase();
-	}
-
-	[Test]
+    [Test]
 	public void Insert_ShouldInsert()
 	{
 		BorrowingDto borrowing = new()
@@ -115,11 +103,11 @@ internal class BorrowingRepositoryTests : BaseTest
 	public void GetById_ShouldReturnBorrowing_WhenFound()
 	{
 		// Act
-		BorrowingDto? borrowing = _repository.GetById(1);
+		BorrowingDto? borrowing = _repository.GetById(3);
 
 		// Assert
 		Assert.That(borrowing, Is.Not.Null);
-		Assert.That(borrowing.CustomerId, Is.EqualTo(1));
+		Assert.That(borrowing!.CustomerId, Is.EqualTo(3));
 	}
 
 	[Test]

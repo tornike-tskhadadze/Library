@@ -1,29 +1,17 @@
 ﻿using Library.DTO.Borrowing;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
-internal class SubscriptionRepositoryTests : BaseTest
+internal class SubscriptionRepositoryTests : RepositoryTestBase
 {
-    private SubscriptionRepository _repository;
+    private ISubscriptionRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new SubscriptionRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.SubscriptionRepository;
     }
 
     [Test]
@@ -113,11 +101,11 @@ internal class SubscriptionRepositoryTests : BaseTest
     public void GetById_ShouldReturnSubscription_WhenFound()
     {
         // Act 
-        SubscriptionDto? subscription = _repository.GetById(1);
+        SubscriptionDto? subscription = _repository.GetById(3);
 
         // Assert
         Assert.That(subscription, Is.Not.Null);
-        Assert.That(subscription!.SubscriptionID, Is.EqualTo(1));
+        Assert.That(subscription!.SubscriptionID, Is.EqualTo(3));
     }
 
     [Test]

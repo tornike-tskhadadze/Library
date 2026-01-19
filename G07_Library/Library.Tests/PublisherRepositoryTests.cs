@@ -1,30 +1,18 @@
 ﻿using Library.DTO.Books;
 using Library.Repositories;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 
 [TestFixture]
-internal class PublisherRepositoryTests : BaseTest
+internal class PublisherRepositoryTests : RepositoryTestBase
 {
-    private PublisherRepository _repository;
+    private IPublisherRepository _repository = null!;
 
     [SetUp]
-    public void Setup()
+    public void TestSetup()
     {
-        _repository = new PublisherRepository(_testConnectionString);
-    }
-
-    [OneTimeSetUp]
-    public void OneTimeSetUp()
-    {
-        DatabaseHelper.ClearDatabase();
-        DatabaseHelper.SeedDatabase();
-    }
-
-    [OneTimeTearDown]
-    public void OneTimeTearDown()
-    {
-        DatabaseHelper.ClearDatabase();
+        _repository = _unitOfWork.PublisherRepository;
     }
 
     [Test]
@@ -40,12 +28,12 @@ internal class PublisherRepositoryTests : BaseTest
         };
 
         // Act
-        int newPublisherid = _repository.Insert(publisher);
-        PublisherDto? insertedPublisher = _repository.GetById(newPublisherid);
+        int newPublisherId = _repository.Insert(publisher);
+        PublisherDto? insertedPublisher = _repository.GetById(newPublisherId);
 
         // Assert
-        Assert.That(newPublisherid, Is.GreaterThan(0));
-        Assert.That(newPublisherid, Is.EqualTo(insertedPublisher!.PublisherID));
+        Assert.That(newPublisherId, Is.GreaterThan(0));
+        Assert.That(newPublisherId, Is.EqualTo(insertedPublisher!.PublisherID));
         Assert.That(insertedPublisher.Name, Is.EqualTo(publisher.Name));
         Assert.That(insertedPublisher.Phone, Is.EqualTo(publisher.Phone));
         Assert.That(insertedPublisher.AddressLine1, Is.EqualTo(publisher.AddressLine1));
@@ -111,7 +99,7 @@ internal class PublisherRepositoryTests : BaseTest
     }
 
     [Test]
-    public void Delete_ShouldNotDelete_NonExistendId()
+    public void Delete_ShouldNotDelete_NonExistentId()
     {
         // Act & Assert
         Assert.DoesNotThrow(() => _repository.Delete(999));
@@ -121,11 +109,11 @@ internal class PublisherRepositoryTests : BaseTest
     public void GetById_ShouldReturnAuthor_WhenFound()
     {
         // Act
-        PublisherDto? publisher = _repository.GetById(1);
+        PublisherDto? publisher = _repository.GetById(3);
 
         // Assert
         Assert.That(publisher, Is.Not.Null);
-        Assert.That(publisher!.PublisherID, Is.EqualTo(1));
+        Assert.That(publisher!.PublisherID, Is.EqualTo(3));
     }
 
     [Test]
