@@ -17,6 +17,8 @@ Project("{00D1A9C2-B5F0-4AF3-8072-F6C62B433612}") = "Library.Database", "Library
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docs", "Docs", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.Services", "Library.Services\Library.Services.csproj", "{FBD11215-DAB8-43E5-AB3D-78CFD23FA762}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -49,6 +51,10 @@ Global
 		{D34A6FDC-799C-467C-B0D9-C7B9827E5DF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D34A6FDC-799C-467C-B0D9-C7B9827E5DF5}.Release|Any CPU.Build.0 = Release|Any CPU
 		{D34A6FDC-799C-467C-B0D9-C7B9827E5DF5}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{FBD11215-DAB8-43E5-AB3D-78CFD23FA762}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBD11215-DAB8-43E5-AB3D-78CFD23FA762}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBD11215-DAB8-43E5-AB3D-78CFD23FA762}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBD11215-DAB8-43E5-AB3D-78CFD23FA762}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
