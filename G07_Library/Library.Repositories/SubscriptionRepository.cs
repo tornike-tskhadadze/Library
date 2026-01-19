@@ -1,6 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Library.DTO.Borrowing;
-using Library.Repositories.Interfaces;
+using Library.Services.Interfaces.Repositories;
 
 namespace Library.Repositories;
 

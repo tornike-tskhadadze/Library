@@ -1,6 +1,6 @@
 ﻿using Library.DTO.Books;
 using Library.Repositories;
-using Library.Repositories.Interfaces;
+using Library.Services.Interfaces.Repositories;
 
 namespace Library.Tests;
 

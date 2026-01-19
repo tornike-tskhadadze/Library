@@ -1,6 +1,6 @@
 ﻿using Library.DTO.Shared;
 
-namespace Library.Repositories.Interfaces;
+namespace Library.Services.Interfaces.Repositories;
 
 public interface INationalityRepository : IBaseRepository<NationalityDto>
 {

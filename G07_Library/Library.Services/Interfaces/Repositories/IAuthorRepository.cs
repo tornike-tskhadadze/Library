@@ -1,7 +1,8 @@
 ﻿using Library.DTO.People;
 
-namespace Library.Repositories.Interfaces;
+namespace Library.Services.Interfaces.Repositories;
 
 public interface IAuthorRepository : IBaseRepository<AuthorDto>
 {
+
 }

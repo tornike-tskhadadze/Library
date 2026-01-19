@@ -1,6 +1,6 @@
 ﻿using Library.DTO.Borrowing;
 
-namespace Library.Repositories.Interfaces;
+namespace Library.Services.Interfaces.Repositories;
 
 public interface IBorrowingDetailRepository : IBaseRepository<BorrowingDetailDto>
 {

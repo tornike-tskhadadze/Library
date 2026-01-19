@@ -3,7 +3,7 @@ using System.Reflection;
 using Microsoft.Data.SqlClient;
 using Library.DTO.Attributes;
 using Library.Extensions;
-using Library.Repositories.Interfaces;
+using Library.Services.Interfaces.Repositories;
 
 namespace Library.Repositories;
 

@@ -1,5 +1,5 @@
 ﻿using Library.DTO.People;
-using Library.Repositories.Interfaces;
+using Library.Services.Interfaces.Repositories;
 
 namespace Library.Tests;
 

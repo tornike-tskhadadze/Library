@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using System.Runtime.CompilerServices;
 using Microsoft.Data.SqlClient;
-using Library.Repositories.Interfaces;
+using Library.Services.Interfaces.Repositories;
 
 namespace Library.Repositories;
 

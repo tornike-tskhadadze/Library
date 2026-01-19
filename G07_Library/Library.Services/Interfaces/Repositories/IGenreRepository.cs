@@ -1,6 +1,6 @@
 ﻿using Library.DTO.Books;
 
-namespace Library.Repositories.Interfaces;
+namespace Library.Services.Interfaces.Repositories;
 
 public interface IGenreRepository : IBaseRepository<GenreDto>
 {

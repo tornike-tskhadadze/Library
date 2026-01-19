@@ -1,8 +1,8 @@
 ﻿using Library.DTO.Books;
 using Library.DTO.People;
-using Library.Repositories.Interfaces;
 using Microsoft.Data.SqlClient;
 using System.Data;
+using Library.Services.Interfaces.Repositories;
 
 namespace Library.Repositories;
 
