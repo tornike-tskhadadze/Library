@@ -1,10 +1,8 @@
 ﻿using Library.DTO.People;
-using Library.Services.Interfaces.Repositories;
-using Microsoft.Data.SqlClient;
 
 namespace Library.Repositories;
 
-internal sealed class AuthorRepository : BaseRepository<AuthorDto>, IAuthorRepository 
+public sealed class AuthorRepository : BaseRepository<AuthorDto>
 {
-    public AuthorRepository(SqlConnection connection, Func<SqlTransaction?> transaction) : base(connection, transaction) { }
+    public AuthorRepository(string connectionString) : base(connectionString) { }
 }
