@@ -34,28 +34,113 @@ public class EmailService : IEmailService
         _useSsl = useSsl;
     }
 
-    //Todo: Implement async version.
-    //Todo: Add validation and error handling.
-    //Todo: Add cc, bcc, attachments support.
-    public void SendEmail(string[] toAddress, string subject, string body, bool isHtml = false)
+    public void SendEmail(
+     string[] toAddress,
+     string subject,
+     string body,
+     bool isHtml = false,
+     string[]? ccAddress = null,
+     string[]? bccAddress = null,
+     string[]? attachmentFilePaths = null)
     {
-        using var message = new MailMessage();
-        message.From = new MailAddress(_fromAddress);
-        
-        foreach (var address in toAddress)
+        SendEmailAsync(toAddress,subject, body,isHtml,ccAddress,bccAddress,attachmentFilePaths).GetAwaiter().GetResult();
+    }
+
+    public async Task SendEmailAsync(
+    string[] toAddress,
+    string subject,
+    string body,
+    bool isHtml = false,
+    string[]? ccAddress = null,
+    string[]? bccAddress = null,
+    string[]? attachmentFilePaths = null)
+    {
+        ValidateEmailInput(toAddress,subject,body,ccAddress,bccAddress,attachmentFilePaths);
+
+        try
         {
-            message.To.Add(address);
+            using var message = new MailMessage
+            {
+                From = new MailAddress(_fromAddress),
+                Subject = subject,
+                Body = body,
+                IsBodyHtml = isHtml
+            };
+
+            foreach (var address in toAddress)
+                message.To.Add(address);
+
+            if (ccAddress != null)
+            {
+                foreach (var address in ccAddress)
+                    message.CC.Add(address);
+            }
+
+            if (bccAddress != null)
+            {
+                foreach (var address in bccAddress)
+                    message.Bcc.Add(address);
+            }
+
+            if (attachmentFilePaths != null)
+            {
+                foreach (var filePath in attachmentFilePaths)
+                {
+                    message.Attachments.Add(new Attachment(filePath));
+                }
+            }
+
+            using var client = new SmtpClient(_smtpServer, _smtpPort)
+            {
+                Credentials = new NetworkCredential(_smtpUsername, _smtpPassword),
+                EnableSsl = _useSsl
+            };
+
+            await client.SendMailAsync(message);
         }
-
-        message.Subject = subject;
-        message.Body = body;
-        message.IsBodyHtml = isHtml;
-
-        using SmtpClient client = new(_smtpServer, _smtpPort)
+        catch (SmtpException ex)
         {
-            Credentials = new NetworkCredential(_smtpUsername, _smtpPassword),
-            EnableSsl = _useSsl
-        };
-        client.Send(message);
+            throw new InvalidOperationException("Failed to send email via SMTP.", ex);
+        }
+    }
+
+
+    private static void ValidateEmailInput(
+     string[] toAddress,
+     string subject,
+     string body,
+     string[]? ccAddress,
+     string[]? bccAddress,
+     string[]? attachmentFilePaths)
+    {
+        if (toAddress == null || toAddress.Length == 0)
+            throw new ArgumentException("At least one recipient email is required.", nameof(toAddress));
+
+        if (toAddress.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("Recipient email address cannot be empty.", nameof(toAddress));
+
+        if (ccAddress != null && ccAddress.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("CC email address cannot be empty.", nameof(ccAddress));
+
+        if (bccAddress != null && bccAddress.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("BCC email address cannot be empty.", nameof(bccAddress));
+
+        if (string.IsNullOrWhiteSpace(subject))
+            throw new ArgumentException("Email subject cannot be empty.", nameof(subject));
+
+        if (string.IsNullOrWhiteSpace(body))
+            throw new ArgumentException("Email body cannot be empty.", nameof(body));
+
+        if (attachmentFilePaths != null)
+        {
+            foreach (var path in attachmentFilePaths)
+            {
+                if (string.IsNullOrWhiteSpace(path))
+                    throw new ArgumentException("Attachment path cannot be empty.", nameof(attachmentFilePaths));
+
+                if (!File.Exists(path))
+                    throw new FileNotFoundException("Attachment file not found.", path);
+            }
+        }
     }
 }
