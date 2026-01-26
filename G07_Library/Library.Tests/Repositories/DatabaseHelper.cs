@@ -1,6 +1,6 @@
 ﻿using Library.Repositories;
 
-namespace Library.Tests;
+namespace Library.Tests.Repositories;
 
 internal static class DatabaseHelper
 {

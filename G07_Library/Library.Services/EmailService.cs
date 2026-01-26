@@ -4,7 +4,7 @@ using Library.Services.Interfaces.Services;
 
 namespace Library.Services;
 
-public class EmailService : IEmailService
+public sealed class EmailService : IEmailService
 {
     private readonly string _smtpServer;
     private readonly int _smtpPort;
@@ -15,11 +15,11 @@ public class EmailService : IEmailService
 
     public EmailService(
         string smtpServer,
-        int smtpPort, 
+        int smtpPort,
         string smtpUsername,
-        string smtpPassword, 
-        string fromAddress, 
-        bool useSsl)
+        string smtpPassword,
+        string fromAddress,
+        bool useSsl = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nameof(smtpServer));
         ArgumentException.ThrowIfNullOrWhiteSpace(nameof(smtpUsername));
@@ -35,37 +35,55 @@ public class EmailService : IEmailService
     }
 
     public void SendEmail(
-     string[] toAddress,
-     string subject,
-     string body,
-     bool isHtml = false,
-     string[]? ccAddress = null,
-     string[]? bccAddress = null,
-     string[]? attachmentFilePaths = null)
-    {
-        SendEmailAsync(toAddress,subject, body,isHtml,ccAddress,bccAddress,attachmentFilePaths).GetAwaiter().GetResult();
-    }
+        string toAddress,
+        string subject,
+        string body,
+        bool isHtml = false,
+        string[]? ccAddress = null,
+        string[]? bccAddress = null,
+        string[]? attachmentFilePaths = null)
+        => SendEmail(new[] { toAddress }, subject, body, isHtml, ccAddress, bccAddress, attachmentFilePaths);
+
+    public void SendEmail(
+        string[] toAddress,
+        string subject,
+        string body,
+        bool isHtml = false,
+        string[]? ccAddress = null,
+        string[]? bccAddress = null,
+        string[]? attachmentFilePaths = null)
+        => SendEmailAsync(toAddress, subject, body, isHtml, ccAddress, bccAddress, attachmentFilePaths)
+            .GetAwaiter()
+            .GetResult();
 
     public async Task SendEmailAsync(
-    string[] toAddress,
-    string subject,
-    string body,
-    bool isHtml = false,
-    string[]? ccAddress = null,
-    string[]? bccAddress = null,
-    string[]? attachmentFilePaths = null)
+        string toAddress,
+        string subject,
+        string body,
+        bool isHtml = false,
+        string[]? ccAddress = null,
+        string[]? bccAddress = null,
+        string[]? attachmentFilePaths = null)
+        => await SendEmailAsync(new[] { toAddress }, subject, body, isHtml, ccAddress, bccAddress, attachmentFilePaths);
+
+    public async Task SendEmailAsync(
+        string[] toAddress,
+        string subject,
+        string body,
+        bool isHtml = false,
+        string[]? ccAddress = null,
+        string[]? bccAddress = null,
+        string[]? attachmentFilePaths = null)
     {
-        ValidateEmailInput(toAddress,subject,body,ccAddress,bccAddress,attachmentFilePaths);
+        ValidateEmailInput(toAddress, subject, body, ccAddress, bccAddress, attachmentFilePaths);
 
         try
         {
-            using var message = new MailMessage
-            {
-                From = new MailAddress(_fromAddress),
-                Subject = subject,
-                Body = body,
-                IsBodyHtml = isHtml
-            };
+            using var message = new MailMessage();
+            message.From = new MailAddress(_fromAddress);
+            message.Subject = subject;
+            message.Body = body;
+            message.IsBodyHtml = isHtml;
 
             foreach (var address in toAddress)
                 message.To.Add(address);
@@ -90,11 +108,9 @@ public class EmailService : IEmailService
                 }
             }
 
-            using var client = new SmtpClient(_smtpServer, _smtpPort)
-            {
-                Credentials = new NetworkCredential(_smtpUsername, _smtpPassword),
-                EnableSsl = _useSsl
-            };
+            using var client = new SmtpClient(_smtpServer, _smtpPort);
+            client.Credentials = new NetworkCredential(_smtpUsername, _smtpPassword);
+            client.EnableSsl = _useSsl;
 
             await client.SendMailAsync(message);
         }
@@ -104,14 +120,13 @@ public class EmailService : IEmailService
         }
     }
 
-
     private static void ValidateEmailInput(
-     string[] toAddress,
-     string subject,
-     string body,
-     string[]? ccAddress,
-     string[]? bccAddress,
-     string[]? attachmentFilePaths)
+        string[] toAddress,
+        string subject,
+        string body,
+        string[]? ccAddress,
+        string[]? bccAddress,
+        string[]? attachmentFilePaths)
     {
         if (toAddress == null || toAddress.Length == 0)
             throw new ArgumentException("At least one recipient email is required.", nameof(toAddress));

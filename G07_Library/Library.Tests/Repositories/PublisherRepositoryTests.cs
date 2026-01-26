@@ -2,7 +2,7 @@
 using Library.Repositories;
 using Library.Services.Interfaces.Repositories;
 
-namespace Library.Tests;
+namespace Library.Tests.Repositories;
 
 [TestFixture]
 internal class PublisherRepositoryTests : RepositoryTestBase

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 
-namespace Library.Tests;
+namespace Library.Tests.Repositories;
 
 internal class ConfigurationManager
 {
