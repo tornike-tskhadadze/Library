@@ -17,9 +17,11 @@ public sealed class CustomerService
         _customerRepository = _unitOfWork.CustomerRepository;
     }
 
-    public void RegisterCustomer(string firstName, string lastName, string email, string phone, string pin)
+
+    public int RegisterCustomer(string firstName,string lastName,string email,string phone,string pin)
     {
-        // Validate data
+
+        ValidateCustomerData(firstName, lastName, email, phone, pin);
 
         var customer = new CustomerDto
         {
@@ -29,12 +31,35 @@ public sealed class CustomerService
             Phone = phone,
             PIN = pin
         };
-        _unitOfWork.OpenConnection();
-        _customerRepository.Insert(customer);
-        _unitOfWork.CloseConnection();
-        
+
+        int customerId;
+
+        try
+        {
+            _unitOfWork.OpenConnection();
+            _unitOfWork.BeginTransaction();
+
+            customerId = _customerRepository.Insert(customer);
+
+            _unitOfWork.CommitTransaction();
+        }
+        catch
+        {
+            _unitOfWork.RollbackTransaction();
+            throw;
+        }
+        finally
+        {
+            _unitOfWork.CloseConnection();
+        }
+
         SendWelcomeMail(firstName, lastName, email);
+
+        return customerId;
     }
+
+
+
 
     private void SendWelcomeMail(string firstName, string lastName, string email)
     {
@@ -43,8 +68,59 @@ public sealed class CustomerService
         _emailService.SendEmail(email, subject, body);
     }
 
+
     public void SetCity(int customerId, int cityId)
     {
+        try
+        {
+            _unitOfWork.OpenConnection();
+            _unitOfWork.BeginTransaction();
 
+            var customer = _customerRepository.GetById(customerId) ?? throw new InvalidOperationException("Customer not found");
+
+            customer.CityID = cityId;
+            _customerRepository.Update(customer);
+
+            _unitOfWork.CommitTransaction();
+        }
+        catch
+        {
+            _unitOfWork.RollbackTransaction();
+            throw;
+        }
+        finally
+        {
+            _unitOfWork.CloseConnection();
+        }
+    }
+
+
+    private static void ValidateCustomerData(
+    string firstName,
+    string lastName,
+    string email,
+    string phone,
+    string pin)
+    {
+        if (string.IsNullOrWhiteSpace(firstName))
+            throw new ArgumentException("First name is required.", nameof(firstName));
+
+        if (string.IsNullOrWhiteSpace(lastName))
+            throw new ArgumentException("Last name is required.", nameof(lastName));
+
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Email is required.", nameof(email));
+
+        if (!email.Contains('@'))
+            throw new ArgumentException("Email format is invalid.", nameof(email));
+
+        if (string.IsNullOrWhiteSpace(phone))
+            throw new ArgumentException("Phone is required.", nameof(phone));
+
+        if (string.IsNullOrWhiteSpace(pin))
+            throw new ArgumentException("PIN is required.", nameof(pin));
+
+        if (pin.Length != 4 || !pin.All(char.IsDigit))
+            throw new ArgumentException("PIN must be exactly 4 digits.", nameof(pin));
     }
 }
