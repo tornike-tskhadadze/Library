@@ -4,6 +4,7 @@ using Library.Services.Interfaces.Services;
 
 namespace Library.Services;
 
+//TODO: Add editing and deleting customers
 public sealed class CustomerService
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -17,10 +18,8 @@ public sealed class CustomerService
         _customerRepository = _unitOfWork.CustomerRepository;
     }
 
-
-    public int RegisterCustomer(string firstName,string lastName,string email,string phone,string pin)
+    public int RegisterCustomer(string firstName, string lastName, string email, string phone, string pin)
     {
-
         ValidateCustomerData(firstName, lastName, email, phone, pin);
 
         var customer = new CustomerDto
@@ -38,9 +37,7 @@ public sealed class CustomerService
         {
             _unitOfWork.OpenConnection();
             _unitOfWork.BeginTransaction();
-
             customerId = _customerRepository.Insert(customer);
-
             _unitOfWork.CommitTransaction();
         }
         catch
@@ -58,9 +55,6 @@ public sealed class CustomerService
         return customerId;
     }
 
-
-
-
     private void SendWelcomeMail(string firstName, string lastName, string email)
     {
         var subject = "Welcome to Our Service!";
@@ -68,19 +62,16 @@ public sealed class CustomerService
         _emailService.SendEmail(email, subject, body);
     }
 
-
     public void SetCity(int customerId, int cityId)
     {
         try
         {
             _unitOfWork.OpenConnection();
-            _unitOfWork.BeginTransaction();
-
             var customer = _customerRepository.GetById(customerId) ?? throw new InvalidOperationException("Customer not found");
-
             customer.CityID = cityId;
-            _customerRepository.Update(customer);
 
+            _unitOfWork.BeginTransaction();
+            _customerRepository.Update(customer);
             _unitOfWork.CommitTransaction();
         }
         catch
@@ -94,13 +85,12 @@ public sealed class CustomerService
         }
     }
 
-
     private static void ValidateCustomerData(
-    string firstName,
-    string lastName,
-    string email,
-    string phone,
-    string pin)
+        string firstName,
+        string lastName,
+        string email,
+        string phone,
+        string pin)
     {
         if (string.IsNullOrWhiteSpace(firstName))
             throw new ArgumentException("First name is required.", nameof(firstName));

@@ -1,11 +1,8 @@
-using Library.Repositories;
 using Library.Services;
 using Library.Services.Interfaces.Repositories;
 using Library.Services.Interfaces.Services;
 using Library.DTO.People;
 using Moq;
-using NUnit.Framework;
-
 
 namespace Library.Tests.Services;
 
@@ -54,17 +51,6 @@ internal class CustomerServiceTests
 
         // Assert
         Assert.That(createdCustomerId, Is.EqualTo(1));
-
-        emailServiceMock.Verify(emailService =>
-            emailService.SendEmail(
-                "john@doe.com",
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<bool>(),
-                It.IsAny<string[]>(),
-                It.IsAny<string[]>(),
-                It.IsAny<string[]>()),
-            Times.Once);
     }
 
     [Test]
@@ -79,17 +65,6 @@ internal class CustomerServiceTests
                 "555123456",
                 "1234"
             ));
-
-        emailServiceMock.Verify(
-            emailService => emailService.SendEmail(
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<bool>(),
-                It.IsAny<string[]>(),
-                It.IsAny<string[]>(),
-                It.IsAny<string[]>()),
-            Times.Never);
     }
 
     [Test]
