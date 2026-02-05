@@ -4,7 +4,6 @@ using Library.Services.Interfaces.Services;
 
 namespace Library.Services;
 
-//TODO: Add editing and deleting customers
 public sealed class CustomerService
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -54,6 +53,66 @@ public sealed class CustomerService
 
         return customerId;
     }
+
+
+    public void EditCustomer(
+    int customerId,
+    string firstName,
+    string lastName,
+    string email,
+    string phone)
+    {
+        ValidateCustomerData(firstName, lastName, email, phone, pin: "0000");
+
+        try
+        {
+            _unitOfWork.OpenConnection();
+
+            var customer = _customerRepository.GetById(customerId)?? throw new InvalidOperationException("Customer not found");
+
+            customer.FirstName = firstName;
+            customer.LastName = lastName;
+            customer.Email = email;
+            customer.Phone = phone;
+
+            _unitOfWork.BeginTransaction();
+            _customerRepository.Update(customer);
+            _unitOfWork.CommitTransaction();
+        }
+        catch
+        {
+            _unitOfWork.RollbackTransaction();
+            throw;
+        }
+        finally
+        {
+            _unitOfWork.CloseConnection();
+        }
+    }
+
+    public void DeleteCustomer(int customerId)
+    {
+        try
+        {
+            _unitOfWork.OpenConnection();
+
+            var customer = _customerRepository.GetById(customerId)?? throw new InvalidOperationException("Customer not found");
+
+            _unitOfWork.BeginTransaction();
+            _customerRepository.Delete(customerId);
+            _unitOfWork.CommitTransaction();
+        }
+        catch
+        {
+            _unitOfWork.RollbackTransaction();
+            throw;
+        }
+        finally
+        {
+            _unitOfWork.CloseConnection();
+        }
+    }
+
 
     private void SendWelcomeMail(string firstName, string lastName, string email)
     {

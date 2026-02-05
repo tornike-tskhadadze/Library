@@ -30,4 +30,11 @@ public sealed class BookService
         book.Condition = condition;
         _bookRepository.Update(book);
     }
+
+    public void DeleteBook(int bookId)
+    {
+        var book = _bookRepository.GetById(bookId)?? throw new InvalidOperationException("Book not found");
+
+        _bookRepository.Delete(bookId);
+    }
 }

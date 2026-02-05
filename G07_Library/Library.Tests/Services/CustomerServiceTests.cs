@@ -9,25 +9,25 @@ namespace Library.Tests.Services;
 [TestFixture]
 internal class CustomerServiceTests
 {
-    private Mock<IUnitOfWork> unitOfWorkMock;
-    private Mock<ICustomerRepository> customerRepositoryMock;
-    private Mock<IEmailService> emailServiceMock;
-    private CustomerService customerService;
+    private Mock<IUnitOfWork> _unitOfWorkMock;
+    private Mock<ICustomerRepository> _customerRepositoryMock;
+    private Mock<IEmailService> _emailServiceMock;
+    private CustomerService _customerService;
 
     [SetUp]
     public void TestSetup()
     {
-        unitOfWorkMock = new Mock<IUnitOfWork>();
-        customerRepositoryMock = new Mock<ICustomerRepository>();
-        emailServiceMock = new Mock<IEmailService>();
+        _unitOfWorkMock = new Mock<IUnitOfWork>();
+        _customerRepositoryMock = new Mock<ICustomerRepository>();
+        _emailServiceMock = new Mock<IEmailService>();
 
-        unitOfWorkMock
+        _unitOfWorkMock
             .Setup(unitOfWork => unitOfWork.CustomerRepository)
-            .Returns(customerRepositoryMock.Object);
+            .Returns(_customerRepositoryMock.Object);
 
-        customerService = new CustomerService(
-            unitOfWorkMock.Object,
-            emailServiceMock.Object
+        _customerService = new CustomerService(
+            _unitOfWorkMock.Object,
+            _emailServiceMock.Object
         );
     }
 
@@ -35,13 +35,12 @@ internal class CustomerServiceTests
     public void RegisterCustomer_ShouldInsertCustomer_AndSendEmail()
     {
         // Arrange
-        customerRepositoryMock
-            .Setup(customerRepository =>
-                customerRepository.Insert(It.IsAny<CustomerDto>()))
-            .Returns(1);
+        _customerRepositoryMock
+        .Setup(customerRepository =>customerRepository.Insert(It.IsAny<CustomerDto>()))
+        .Returns(1);
 
         // Act
-        var createdCustomerId = customerService.RegisterCustomer(
+        var createdCustomerId = _customerService.RegisterCustomer(
             "John",
             "Doe",
             "john@doe.com",
@@ -58,7 +57,7 @@ internal class CustomerServiceTests
     {
         // Act & Assert
         Assert.Throws<ArgumentException>(() =>
-            customerService.RegisterCustomer(
+            _customerService.RegisterCustomer(
                 "John",
                 "Doe",
                 null!,
@@ -71,14 +70,14 @@ internal class CustomerServiceTests
     public void RegisterCustomer_ShouldNotSendEmail_WhenInsertFails()
     {
         // Arrange
-        customerRepositoryMock
+        _customerRepositoryMock
             .Setup(customerRepository =>
-                customerRepository.Insert(It.IsAny<CustomerDto>()))
+             customerRepository.Insert(It.IsAny<CustomerDto>()))
             .Throws(new Exception("Database error"));
 
         // Act & Assert
         Assert.Throws<Exception>(() =>
-            customerService.RegisterCustomer(
+            _customerService.RegisterCustomer(
                 "John",
                 "Doe",
                 "john@doe.com",
@@ -86,7 +85,7 @@ internal class CustomerServiceTests
                 "1234"
             ));
 
-        emailServiceMock.Verify(
+        _emailServiceMock.Verify(
             emailService => emailService.SendEmail(
                 It.IsAny<string>(),
                 It.IsAny<string>(),
@@ -99,6 +98,143 @@ internal class CustomerServiceTests
     }
 
     [Test]
+    public void EditCustomer_ShouldUpdateCustomer_WhenCustomerExists()
+    {
+        // Arrange
+        var existingCustomer = new CustomerDto
+        {
+            CustomerID = 1,
+            FirstName = "Old",
+            LastName = "Name",
+            Email = "old@mail.com",
+            Phone = "111"
+        };
+
+        _customerRepositoryMock
+            .Setup(customerRepository => customerRepository.GetById(1))
+            .Returns(existingCustomer);
+
+        // Act
+        _customerService.EditCustomer(
+            customerId: 1,
+            firstName: "New",
+            lastName: "Name",
+            email: "new@mail.com",
+            phone: "222"
+        );
+
+        // Assert
+        _customerRepositoryMock.Verify(
+            customerRepository =>
+            customerRepository.Update(
+            It.Is<CustomerDto>(customer =>
+            customer.FirstName == "New" &&
+            customer.LastName == "Name" &&
+            customer.Email == "new@mail.com" &&
+            customer.Phone == "222")),
+            Times.Once);
+    }
+
+
+    [Test]
+    public void EditCustomer_ShouldThrow_WhenCustomerDoesNotExist()
+    {
+        // Arrange
+        _customerRepositoryMock
+            .Setup(customerRepository =>
+            customerRepository.GetById(It.IsAny<int>()))
+            .Returns((CustomerDto?)null);
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() =>
+            _customerService.EditCustomer(
+                customerId: 1,
+                firstName: "John",
+                lastName: "Doe",
+                email: "john@doe.com",
+                phone: "555"));
+
+        _customerRepositoryMock.Verify(
+            customerRepository =>
+            customerRepository.Update(It.IsAny<CustomerDto>()),
+            Times.Never);
+    }
+
+    [Test]
+    public void EditCustomer_ShouldThrow_WhenUpdateFails()
+    {
+        // Arrange
+        var existingCustomer = new CustomerDto
+        {
+            CustomerID = 1
+        };
+
+        _customerRepositoryMock
+            .Setup(customerRepository => customerRepository.GetById(1))
+            .Returns(existingCustomer);
+
+        _customerRepositoryMock
+            .Setup(customerRepository =>
+             customerRepository.Update(It.IsAny<CustomerDto>()))
+            .Throws(new Exception("Update failed"));
+
+        // Act & Assert
+        Assert.Throws<Exception>(() =>
+            _customerService.EditCustomer(
+                customerId: 1,
+                firstName: "John",
+                lastName: "Doe",
+                email: "john@doe.com",
+                phone: "555"));
+    }
+
+
+
+    [Test]
+    public void DeleteCustomer_ShouldDeleteCustomer_WhenCustomerExists()
+    {
+        // Arrange
+        var existingCustomer = new CustomerDto
+        {
+            CustomerID = 1
+        };
+
+        _customerRepositoryMock
+            .Setup(customerRepository => customerRepository.GetById(1))
+            .Returns(existingCustomer);
+
+        // Act
+        _customerService.DeleteCustomer(customerId: 1);
+
+        // Assert
+        _customerRepositoryMock.Verify(
+            customerRepository =>
+            customerRepository.Delete(1),
+            Times.Once);
+    }
+
+    [Test]
+    public void DeleteCustomer_ShouldThrow_WhenCustomerDoesNotExist()
+    {
+        // Arrange
+        _customerRepositoryMock
+            .Setup(customerRepository =>
+             customerRepository.GetById(It.IsAny<int>()))
+            .Returns((CustomerDto?)null);
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() =>
+            _customerService.DeleteCustomer(customerId: 1));
+
+        _customerRepositoryMock.Verify(
+            customerRepository =>
+            customerRepository.Delete(It.IsAny<int>()),
+            Times.Never);
+    }
+
+
+
+    [Test]
     public void SetCity_ShouldUpdateCustomerCity_WhenCustomerExists()
     {
         // Arrange
@@ -108,15 +244,15 @@ internal class CustomerServiceTests
             CityID = null
         };
 
-        customerRepositoryMock
+        _customerRepositoryMock
             .Setup(customerRepository => customerRepository.GetById(1))
             .Returns(existingCustomer);
 
         // Act
-        customerService.SetCity(customerId: 1, cityId: 10);
+        _customerService.SetCity(customerId: 1, cityId: 10);
 
         // Assert
-        customerRepositoryMock.Verify(
+        _customerRepositoryMock.Verify(
             customerRepository =>
             customerRepository.Update(
             It.Is<CustomerDto>(customer => customer.CityID == 10)),
@@ -127,15 +263,15 @@ internal class CustomerServiceTests
     public void SetCity_ShouldThrow_WhenCustomerDoesNotExist()
     {
         // Arrange
-        customerRepositoryMock
+        _customerRepositoryMock
             .Setup(customerRepository => customerRepository.GetById(It.IsAny<int>()))
             .Returns((CustomerDto?)null);
 
         // Act & Assert
         Assert.Throws<InvalidOperationException>(() =>
-            customerService.SetCity(customerId: 99, cityId: 10));
+            _customerService.SetCity(customerId: 99, cityId: 10));
 
-        customerRepositoryMock.Verify(
+        _customerRepositoryMock.Verify(
             customerRepository => customerRepository.Update(It.IsAny<CustomerDto>()),
             Times.Never);
     }
@@ -151,15 +287,15 @@ internal class CustomerServiceTests
             CityID = null
         };
 
-        customerRepositoryMock
+        _customerRepositoryMock
             .Setup(customerRepository => customerRepository.GetById(1))
             .Returns(existingCustomer);
 
-        customerRepositoryMock
+        _customerRepositoryMock
             .Setup(customerRepository => customerRepository.Update(It.IsAny<CustomerDto>()))
             .Throws(new Exception("Update failed"));
 
         // Act & Assert
-        Assert.Throws<Exception>(() => customerService.SetCity(customerId: 1, cityId: 10));
+        Assert.Throws<Exception>(() => _customerService.SetCity(customerId: 1, cityId: 10));
     }
 }
