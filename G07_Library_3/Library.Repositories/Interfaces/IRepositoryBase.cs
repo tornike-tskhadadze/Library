@@ -1,7 +1,6 @@
 ﻿using System;
 
-
-namespace Library.Repositories;
+namespace Library.Repositories.Interfaces;
 
 public interface IRepositoryBase<T> where T : class
 {

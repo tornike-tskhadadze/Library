@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Library.Data;
-using Library.Repositories;
 using Library.Domain;
+using Library.Repositories.Interfaces;
 
 namespace Library.Tests;
 

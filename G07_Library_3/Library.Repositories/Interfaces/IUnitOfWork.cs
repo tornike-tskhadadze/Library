@@ -1,6 +1,6 @@
 ﻿using System;
 using Library.Domain;
-namespace Library.Repositories;
+namespace Library.Repositories.Interfaces;
 
 public interface IUnitOfWork:IDisposable
 {
