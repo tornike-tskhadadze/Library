@@ -1,16 +1,25 @@
-namespace Library.Tests
-{
-    public class Tests
-    {
-        [SetUp]
-        public void Setup()
-        {
-        }
+using Microsoft.EntityFrameworkCore;
+using Library.Data;
+using Library.Repositories;
+using Library.Domain;
 
-        [Test]
-        public void Test1()
-        {
-            Assert.Pass();
-        }
+namespace Library.Tests;
+
+[TestFixture]
+public class LibraryDataTests
+{
+    private LibraryDbContext _context;
+    private IUnitOfWork _unitOfWork;
+    [SetUp]
+    public void SetUp()
+    {
+
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        _unitOfWork.Dispose();
+        _context.Dispose(); 
     }
 }

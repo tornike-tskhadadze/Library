@@ -1,6 +1,12 @@
-﻿namespace Library.Repositories;
+﻿using System;
+using Library.Domain;
+using Library.Data;
 
-public class CategoryRepository : RepositoryBase
+namespace Library.Repositories;
+
+public class CategoryRepository : RepositoryBase<Category>, ICategoryRepository
 {
-    // Implement methods for managing categories
+    public CategoryRepository(LibraryDbContext context) : base(context)
+    {
+    }
 }

@@ -1,6 +1,11 @@
-﻿namespace Library.Repositories;
+﻿using Library.Data;
+using Library.Domain;
+namespace Library.Repositories;
 
-public class BookRepository : RepositoryBase
+public class BookRepository : RepositoryBase<Book>, IBookRepository
 {
-    // Implement methods for managing books
+    public BookRepository(LibraryDbContext context) : base(context)
+    {
+
+    }
 }

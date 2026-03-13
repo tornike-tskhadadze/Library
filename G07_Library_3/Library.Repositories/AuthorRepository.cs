@@ -1,6 +1,13 @@
-﻿namespace Library.Repositories;
+﻿using System;
+using Library.Domain;
+using Library.Data;
 
-public class AuthorRepository : RepositoryBase
+namespace Library.Repositories;
+
+public class AuthorRepository : RepositoryBase<Author>,IAuthorRepository
 {
-    // Implement methods for managing authors
+    public AuthorRepository(LibraryDbContext context) : base(context)
+    {
+
+    }
 }
