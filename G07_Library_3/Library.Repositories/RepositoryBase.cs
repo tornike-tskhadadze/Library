@@ -15,6 +15,17 @@ public abstract class RepositoryBase<T> : IRepositoryBase<T> where T : class
         _dbSet = context.Set<T>();
     }
 
+    //public IEnumerable<T> GetAll()
+    //{
+    //    foreach (T entity in _dbSet.AsNoTracking())
+    //    {
+    //        yield return entity;
+    //    }
+    //}
+    public IEnumerable<T> GetAll()
+    {
+        return _dbSet.ToList();
+    }
     public T? GetById(int id)
     {
         return _dbSet.Find(id);

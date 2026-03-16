@@ -10,9 +10,13 @@ public class LibraryDbContext : DbContext
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<Category> Categories => Set<Category>();
 
+    public LibraryDbContext(DbContextOptions<LibraryDbContext> options) : base(options) { }
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlServer("Server=.;Database=G07_Library_3;Trusted_Connection=True;TrustServerCertificate=True;");
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseSqlServer("Server=.;Database=G07_Library_3;Trusted_Connection=True;TrustServerCertificate=True;");
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -36,7 +40,8 @@ public class LibraryDbContext : DbContext
                 .HasMaxLength(50);
 
             book.Property(bookEntity => bookEntity.Annotation)
-                .HasMaxLength(500);
+                .HasMaxLength(500)
+                .IsRequired(false);
 
             book.Property(bookEntity => bookEntity.Price)
                 .HasColumnType("decimal(10,2)");
@@ -81,7 +86,8 @@ public class LibraryDbContext : DbContext
                 .HasMaxLength(50);
 
             category.Property(categoryEntity => categoryEntity.Description)
-                .HasMaxLength(500);
+                .HasMaxLength(500)
+                .IsRequired(false); ;
         });
     }
 
