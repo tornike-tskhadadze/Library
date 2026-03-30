@@ -1,4 +1,7 @@
 
+using Crud.Repository.Database;
+using Microsoft.EntityFrameworkCore;
+
 namespace Crud.Api
 {
     public class Program
@@ -13,6 +16,9 @@ namespace Crud.Api
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddDbContext<PersonDbContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             var app = builder.Build();
 
