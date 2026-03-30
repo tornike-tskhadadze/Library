@@ -4,7 +4,6 @@ using Crud.Repository;
 using Crud.Repository.Database;
 using Microsoft.EntityFrameworkCore;
 
-
 namespace Crud.Tests;
 
 public class PersonRepositoryTests
@@ -44,7 +43,7 @@ public class PersonRepositoryTests
 
         // Act
         _repository.Add(person);
-        _repository.Save();
+        _repository.SaveChanges();
 
         // Assert
         var inserted = _repository.GetById(person.Id);
@@ -61,7 +60,7 @@ public class PersonRepositoryTests
         Assert.Throws<ArgumentNullException>(() =>
         {
             _repository.Add(person!);
-            _repository.Save();
+            _repository.SaveChanges();
         });
     }
 
@@ -76,11 +75,11 @@ public class PersonRepositoryTests
             DateOfBirth = new DateTime(1985, 5, 5)
         };
         _repository.Add(person);
-        _repository.Save();
+        _repository.SaveChanges();
 
         person.LastName = "Johnson";
         _repository.Update(person);
-        _repository.Save();
+        _repository.SaveChanges();
 
         var updated = _repository.GetById(person.Id);
         Assert.That(updated, Is.Not.Null);
@@ -101,10 +100,9 @@ public class PersonRepositoryTests
         Assert.Throws<DbUpdateConcurrencyException>(() =>
         {
             _repository.Update(person);
-            _repository.Save();
+            _repository.SaveChanges();
         });
     }
-
 
     [Test]
     public void TestDeletePerson_ShouldDelete()
@@ -116,31 +114,12 @@ public class PersonRepositoryTests
             DateOfBirth = new DateTime(1975, 3, 3)
         };
         _repository.Add(person);
-        _repository.Save();
+        _repository.SaveChanges();
 
         _repository.Delete(person);
-        _repository.Save();
+        _repository.SaveChanges();
 
         var deleted = _repository.GetById(person.Id);
         Assert.That(deleted, Is.Null);
-    }
-
-
-    [Test]
-    public void TestDeletePerson_ShouldNotDelete()
-    {
-        var person = new Person
-        {
-            Id = 999,
-            FirstName = "Phantom",
-            LastName = "User",
-            DateOfBirth = DateTime.Now
-        };
-
-        Assert.Throws<InvalidOperationException>(() =>
-        {
-            _repository.Delete(person);
-            _repository.Save();
-        });
     }
 }

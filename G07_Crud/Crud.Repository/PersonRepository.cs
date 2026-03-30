@@ -9,6 +9,7 @@ public sealed class PersonRepository : IPersonRepository
 {
     private readonly PersonDbContext _context;
     private readonly DbSet<Person> _dbSet;
+
     public PersonRepository(PersonDbContext context)
     {
         _context = context;
@@ -27,7 +28,7 @@ public sealed class PersonRepository : IPersonRepository
 
     public void Add(Person entity)
     {
-        if (entity == null)throw new ArgumentNullException(nameof(entity));
+        if (entity == null) throw new ArgumentNullException(nameof(entity));
         _dbSet.Add(entity);
     }
 
@@ -36,22 +37,13 @@ public sealed class PersonRepository : IPersonRepository
         _dbSet.Update(entity);
     }
 
-    //public void Delete(Person entity)
-    //{
-    //    _dbSet.Remove(entity);
-    //}
     public void Delete(Person entity)
     {
         if (entity == null) throw new ArgumentNullException(nameof(entity));
-
-        var existing = _dbSet.Find(entity.Id);
-
-        if (existing == null) throw new InvalidOperationException("Person not found");
-
-        _dbSet.Remove(existing);
+        _dbSet.Remove(entity);
     }
 
-    public void Save()
+    public void SaveChanges()
     {
         _context.SaveChanges();
     }

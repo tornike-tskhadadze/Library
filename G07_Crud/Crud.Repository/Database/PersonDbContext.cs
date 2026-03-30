@@ -9,13 +9,14 @@ public sealed class PersonDbContext : DbContext
 
     public DbSet<Person> Persons { get; set; }
     public DbSet<Document> Documents { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ConfigurePerson(modelBuilder);
         ConfigureDocument(modelBuilder);
     }
 
-    private void ConfigurePerson(ModelBuilder modelBuilder)
+    private static void ConfigurePerson(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Person>(entity =>
         {
@@ -36,7 +37,7 @@ public sealed class PersonDbContext : DbContext
         });
     }
 
-    private void ConfigureDocument(ModelBuilder modelBuilder)
+    private static void ConfigureDocument(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Document>(entity =>
         {
@@ -47,7 +48,7 @@ public sealed class PersonDbContext : DbContext
                   .HasMaxLength(20);
 
             entity.Property(d => d.Type)
-            .HasConversion<byte>();
+                  .HasConversion<byte>();
         });
     }
 }

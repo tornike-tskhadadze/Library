@@ -8,5 +8,5 @@ public interface IPersonRepository
     void Add(Person entity);
     void Update(Person entity);
     void Delete(Person entity);
-    void Save();
+    void SaveChanges();
 }
